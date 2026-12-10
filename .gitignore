@@ -32,3 +32,14 @@ test-results/
 *.sqlite3-shm
 *.sqlite3-journal
 !*.traineddata.gz
+
+# ---------------------------------------------------------------------------
+# ADC time-merge delivery: simulation / synthesis artifacts
+# ---------------------------------------------------------------------------
+build/
+*.vcd
+*.fst
+*.lxt
+*.vvp
+*.out
+*.dcp

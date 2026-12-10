@@ -1,0 +1,39 @@
+#==============================================================================
+# synth_yosys.ys
+#
+# Tool-agnostic Yosys synthesis for the two-channel ADC time-alignment merge.
+#
+# Run from the repository root (the scripts do this automatically):
+#     yosys synth/synth_yosys.ys
+# (equivalently: yosys -s synth/synth_yosys.ys)
+#
+# On Windows with Yosys installed and on PATH:
+#     synth\run_synth.bat
+#
+# Outputs:
+#     build/adc_time_merge_synth.v   generic gate-level Verilog netlist
+#     build/yosys_synth.log          full synthesis log (also captured by the
+#                                    run scripts)
+#
+# The RTL is Verilog-2001 style and also synthesizes directly in Vivado /
+# Quartus / other tools; see synth/vivado_synth.tcl for a Xilinx flow.
+#==============================================================================
+
+# Read all RTL sources (order is irrelevant: no `include dependency).
+read_verilog rtl/adc_fifo.v
+read_verilog rtl/adc_channel.v
+read_verilog rtl/adc_time_merge.v
+
+# Run the generic synthesis flow for the top module.
+synth -top adc_time_merge
+
+# Obvious-problem checks (drivers, etc.); Yosys exits non-zero on hard errors.
+check
+
+# Print resource summary.  A latch-inference problem would show up here as a
+# $latch / $_LATCH_ cell type; the delivered design contains none (only
+# $adff / $dffe style clocked elements and combinational gates).
+stat
+
+# Emit the gate-level netlist.
+write_verilog -noexpr build/adc_time_merge_synth.v
